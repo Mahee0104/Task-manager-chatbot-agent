@@ -1,83 +1,47 @@
 import { useState } from "react";
-import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import api from "../api/axios";
+import { useNavigate } from "react-router-dom";
 
-function Signup() {
+export default function Signup() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
 
-  const [name, setName] = useState("");
-
-  const [email, setEmail] = useState("");
-
-  const [password, setPassword] = useState("");
-
   const handleSignup = async () => {
-
     try {
+      await api.post("/auth/signup", {
+        name,
+        email,
+        password,
+      });
 
-      await axios.post(
-        "http://127.0.0.1:8000/signup",
-        {
-          name,
-          email,
-          password
-        }
-      );
-
-      alert("Signup Successful");
-
+      alert("Signup successful");
       navigate("/");
-
-    } catch (error) {
-
-      console.log(error);
-
-      alert("Signup Failed");
+    } catch (err) {
+      alert("Signup failed");
     }
   };
 
   return (
-
-    <div className="container">
-
+    <div style={{ padding: "40px" }}>
       <h2>Signup</h2>
 
-      <input
-        type="text"
-        placeholder="Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      <input placeholder="Name" onChange={(e) => setName(e.target.value)} />
+      <br />
+
+      <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
+      <br />
 
       <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-
-      <input
-        type="password"
         placeholder="Password"
-        value={password}
+        type="password"
         onChange={(e) => setPassword(e.target.value)}
       />
+      <br />
 
-      <button onClick={handleSignup}>
-        Signup
-      </button>
-
-      <div className="link">
-
-        <Link to="/">
-          Already have account? Login
-        </Link>
-
-      </div>
-
+      <button onClick={handleSignup}>Create Account</button>
     </div>
   );
 }
-
-export default Signup;

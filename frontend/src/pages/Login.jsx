@@ -1,87 +1,44 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
 
-function Login() {
-
-  const navigate = useNavigate();
-
+export default function Login() {
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-
     try {
+      const res = await axios.post("http://127.0.0.1:8000/auth/login", {
+        email,
+        password,
+      });
 
-      const formData = new URLSearchParams();
+      // 🔐 STORE TOKEN (THIS IS YOUR AUTH STATE)
+      localStorage.setItem("token", res.data.access_token);
 
-      formData.append("username", email);
-
-      formData.append("password", password);
-
-      const response = await axios.post(
-        "http://127.0.0.1:8000/login",
-        formData,
-        {
-          headers: {
-            "Content-Type":
-              "application/x-www-form-urlencoded"
-          }
-        }
-      );
-
-      localStorage.setItem(
-        "token",
-        response.data.access_token
-      );
-
-      alert("Login Successful");
-
-      navigate("/chat");
-
-    } catch (error) {
-
-      console.log(error);
-
-      alert("Login Failed");
+      // 🚀 REDIRECT TO DASHBOARD
+      window.location.href = "/dashboard";
+    } catch (err) {
+      console.log(err);
+      alert("Login failed");
     }
   };
 
   return (
-
-    <div className="container">
-
+    <div>
       <h2>Login</h2>
 
       <input
-        type="email"
         placeholder="Email"
-        value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
 
       <input
-        type="password"
         placeholder="Password"
-        value={password}
+        type="password"
         onChange={(e) => setPassword(e.target.value)}
       />
 
-      <button onClick={handleLogin}>
-        Login
-      </button>
-
-      <div className="link">
-
-        <Link to="/signup">
-          Create new account
-        </Link>
-
-      </div>
-
+      <button onClick={handleLogin}>Login</button>
     </div>
   );
 }
-
-export default Login;
